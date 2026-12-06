@@ -76,24 +76,30 @@ async function main() {
   }
   console.log(`Found App Store Connect app: ${app.attributes.name} (id=${app.id})`);
 
-  // 2. Upload IPA via altool
-  console.log(`Uploading ${IPA_PATH} ...`);
-  execFileSync(
-    "xcrun",
-    [
-      "altool",
-      "--upload-app",
-      "-f",
-      IPA_PATH,
-      "-t",
-      "ios",
-      "--apiKey",
-      KEY_ID,
-      "--apiIssuer",
-      ISSUER_ID,
-    ],
-    { stdio: "inherit" }
-  );
+  // 2. Upload IPA via altool. altool can print "UPLOAD FAILED" and still exit 0,
+  // so check its output, and only ever track the build number inside this IPA.
+  const plist = execFileSync("sh", ["-c", `unzip -p "$1" 'Payload/*.app/Info.plist' | plutil -convert json -o - -`, "sh", IPA_PATH]);
+  const info = JSON.parse(plist.toString());
+  const buildNumber = info.CFBundleVersion;
+  console.log(`Uploading ${IPA_PATH} (${info.CFBundleShortVersionString} build ${buildNumber}) ...`);
+  let uploadLog = "";
+  try {
+    uploadLog = execFileSync(
+      "sh",
+      ["-c", 'xcrun altool --upload-app -f "$1" -t ios --apiKey "$2" --apiIssuer "$3" 2>&1', "sh", IPA_PATH, KEY_ID, ISSUER_ID],
+      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+    );
+  } catch (err) {
+    uploadLog = `${err.stdout ?? ""}`;
+    console.error(uploadLog);
+    console.error("altool upload failed.");
+    process.exit(1);
+  }
+  console.log(uploadLog);
+  if (/UPLOAD FAILED|Failed to upload/.test(uploadLog)) {
+    console.error("altool reported a failed upload.");
+    process.exit(1);
+  }
 
   // 3. Poll until latest build finishes processing
   console.log("Waiting for Apple TestFlight processing...");
@@ -101,11 +107,11 @@ async function main() {
   for (let i = 0; i < 60; i++) {
     const r = await asc(
       "GET",
-      `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1&include=betaBuildLocalizations`
+      `/v1/builds?filter[app]=${app.id}&filter[version]=${encodeURIComponent(buildNumber)}&filter[preReleaseVersion.version]=${encodeURIComponent(info.CFBundleShortVersionString)}&sort=-uploadedDate&limit=1`
     );
     build = r.json.data?.[0];
     const state = build?.attributes?.processingState;
-    console.log(`[${new Date().toTimeString().slice(0, 8)}] build=${build?.attributes?.version ?? "?"} state=${state ?? "pending"}`);
+    console.log(`[${new Date().toTimeString().slice(0, 8)}] build=${buildNumber} state=${state ?? "not yet visible"}`);
     if (state === "VALID") break;
     if (state === "FAILED" || state === "INVALID") {
       console.error("Build processing failed:", JSON.stringify(build));
