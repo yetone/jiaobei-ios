@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用说明与支持 · 博杯 (Support)</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #ffffff; --fg: #111111; --muted: #666666; --line: rgba(128,128,128,0.22); --accent: #b42d26; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #000000; --fg: #f5f5f5; --muted: #a0a0a0; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; }
+    main { max-width: 680px; margin: 0 auto; padding: 56px 24px 80px; }
+    h1 { font-family: "Songti SC", "STSong", Georgia, serif; font-size: 32px; margin: 0 0 8px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 32px; }
+    h2 { font-size: 18px; margin: 28px 0 10px; }
+    p, li { font-size: 15px; }
+    ol, ul { padding-left: 20px; }
+    li { margin: 8px 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="../">← 返回博杯主页</a></p>
+    <h1>使用说明与技术支持</h1>
+    <p class="meta">博杯（Jiaobei）· AirPods 连接与常见问题</p>
+
+    <h2>如何配置 AirPods 离耳抛掷</h2>
+    <ol>
+      <li><strong>确认型号</strong>：需支持空间音频头部追踪的 AirPods（AirPods Pro 全系、AirPods 3 / 4、AirPods Max）。</li>
+      <li><strong>关闭「自动人耳检测」</strong>：打开 iPhone「设置 → 蓝牙 → 点击已连接的 AirPods 右侧 ⓘ → 关闭自动人耳检测」，防止耳机离耳几秒后暂停推送姿态数据。</li>
+      <li><strong>允许「运动与健身」权限</strong>：首次打开应用时请允许访问运动与健身活动。</li>
+      <li><strong>确认主耳并校准</strong>：iOS 每次仅读取一只主耳的姿态数据。平放主耳后在应用右上角点「校准」，设为「平面朝上」即可精准对齐正反面。</li>
+      <li><strong>安全轻抛</strong>：请务必朝枕头、被子或柔软沙发轻抛两回，切勿摔落硬地。</li>
+    </ol>
+
+    <h2>如何开启「双耳同抛」（一抛定卦）？</h2>
+    <p>由于 iOS 系统同一时刻仅向应用开放一只主耳的陀螺仪姿态，博杯默认采用单耳连抛两杯的方式。如果你希望两只 AirPods 同时抛出、一抛定卦，可以按以下步骤开启「双耳同抛」声学感知：</p>
+    <ol>
+      <li>确认两只 AirPods 均已摘下离耳并保持蓝牙连接，将系统媒体音量调至 <strong>60%–85%</strong>。</li>
+      <li>进入右上角「设置 → 双耳声学感知实验室」，按照页面中的 AirPods 摆放示意图，在准备抛掷的床单或软垫上分别采样一次「平面朝上」（发声口朝上）与「凸面朝上」（发声口朝下贴垫）。</li>
+      <li>打开「开启双耳同抛模式」开关。此后同时轻抛两只耳机，3D 双杯同步在空中翻滚，主耳落地后自动听声辨识另一只耳机朝向并揭晓卦象。</li>
+    </ol>
+    <p>声学探测仅在设备本地实时分析，绝不录音保存或上传；若环境过于嘈杂导致副耳未能识别，可一键重试或随时切回经典单耳连抛模式。</p>
+
+    <h2>没有 AirPods 可以玩吗？</h2>
+    <p>可以。在首页点击「改用手机陀螺仪」（或进入右上角「设置 → 传感器 → iPhone 本机陀螺仪」），即可用手机自带陀螺仪体验完整 3D 实时同步与掷筊流程。</p>
+
+    <h2>联系支持 / Contact Support</h2>
+    <p>遇到任何使用问题、Bug 反馈或建议，欢迎发邮件至：<a href="mailto:yetoneful@gmail.com">yetoneful@gmail.com</a>。</p>
+
+    <footer>© 2026 Xipeng Guan</footer>
+  </main>
+</body>
+</html>

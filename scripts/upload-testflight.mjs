@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+/**
+ * Upload build/export/Jiaobei.ipa to App Store Connect (TestFlight),
+ * wait for Apple processing, and set Chinese beta release notes.
+ *
+ * Prerequisites:
+ *   1. App record for Bundle ID `me.yetone.jiaobei` created once in App Store Connect.
+ *   2. ASC API Key `.p8` in ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8
+ */
+
+import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+const BUNDLE_ID = "me.yetone.jiaobei";
+const KEY_ID = process.env.ASC_KEY_ID || "36X8J77SU2";
+const ISSUER_ID = process.env.ASC_ISSUER_ID || "64707609-fd18-45f6-a606-bee75085b87a";
+const KEY_PATH = path.join(
+  process.env.HOME,
+  ".appstoreconnect",
+  "private_keys",
+  `AuthKey_${KEY_ID}.p8`
+);
+const IPA_PATH = path.resolve(
+  path.dirname(new URL(import.meta.url).pathname),
+  "../build/export/Jiaobei.ipa"
+);
+const WHATS_NEW =
+  "首个 TestFlight 测试版：支持 AirPods 姿态传感器 1:1 实时同步红木月牙筊杯翻滚与落定、一键正反面校准、单耳连抛两杯自动判定圣筊/笑筊/阴筊/立筊，以及真实红木音效、古韵背景音乐与四卦象专属配乐。离耳实抛前请在蓝牙设置中关闭「自动人耳检测」。";
+
+const privateKey = fs.readFileSync(KEY_PATH, "utf8");
+
+function makeJWT() {
+  const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64u({ alg: "ES256", kid: KEY_ID, typ: "JWT" });
+  const payload = b64u({ iss: ISSUER_ID, iat: now, exp: now + 900, aud: "appstoreconnect-v1" });
+  const sig = crypto
+    .sign("sha256", Buffer.from(`${header}.${payload}`), {
+      key: privateKey,
+      dsaEncoding: "ieee-p1363",
+    })
+    .toString("base64url");
+  return `${header}.${payload}.${sig}`;
+}
+
+async function asc(method, endpoint, body) {
+  const res = await fetch(`https://api.appstoreconnect.apple.com${endpoint}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${makeJWT()}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  return { status: res.status, json: text ? JSON.parse(text) : {} };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function main() {
+  if (!fs.existsSync(IPA_PATH)) {
+    console.error(`IPA not found: ${IPA_PATH}`);
+    process.exit(1);
+  }
+
+  // 1. Confirm App record exists in App Store Connect
+  const apps = await asc("GET", `/v1/apps?filter[bundleId]=${encodeURIComponent(BUNDLE_ID)}`);
+  const app = (apps.json.data || []).find((a) => a.attributes.bundleId === BUNDLE_ID);
+  if (!app) {
+    console.error(`App record for ${BUNDLE_ID} does not exist in App Store Connect yet.`);
+    console.error("Create it once at https://appstoreconnect.apple.com/apps then rerun this script.");
+    process.exit(2);
+  }
+  console.log(`Found App Store Connect app: ${app.attributes.name} (id=${app.id})`);
+
+  // 2. Upload IPA via altool
+  console.log(`Uploading ${IPA_PATH} ...`);
+  execFileSync(
+    "xcrun",
+    [
+      "altool",
+      "--upload-app",
+      "-f",
+      IPA_PATH,
+      "-t",
+      "ios",
+      "--apiKey",
+      KEY_ID,
+      "--apiIssuer",
+      ISSUER_ID,
+    ],
+    { stdio: "inherit" }
+  );
+
+  // 3. Poll until latest build finishes processing
+  console.log("Waiting for Apple TestFlight processing...");
+  let build = null;
+  for (let i = 0; i < 60; i++) {
+    const r = await asc(
+      "GET",
+      `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=1&include=betaBuildLocalizations`
+    );
+    build = r.json.data?.[0];
+    const state = build?.attributes?.processingState;
+    console.log(`[${new Date().toTimeString().slice(0, 8)}] build=${build?.attributes?.version ?? "?"} state=${state ?? "pending"}`);
+    if (state === "VALID") break;
+    if (state === "FAILED" || state === "INVALID") {
+      console.error("Build processing failed:", JSON.stringify(build));
+      process.exit(1);
+    }
+    await sleep(15000);
+  }
+  if (build?.attributes?.processingState !== "VALID") {
+    console.error("Timed out waiting for VALID processing state.");
+    process.exit(1);
+  }
+
+  // 4. Update zh-Hans beta release notes
+  const locs = await asc("GET", `/v1/builds/${build.id}/betaBuildLocalizations`);
+  const zhLoc = (locs.json.data || []).find((x) => x.attributes.locale === "zh-Hans");
+  if (zhLoc) {
+    await asc("PATCH", `/v1/betaBuildLocalizations/${zhLoc.id}`, {
+      data: { type: "betaBuildLocalizations", id: zhLoc.id, attributes: { whatsNew: WHATS_NEW } },
+    });
+  } else {
+    await asc("POST", "/v1/betaBuildLocalizations", {
+      data: {
+        type: "betaBuildLocalizations",
+        attributes: { locale: "zh-Hans", whatsNew: WHATS_NEW },
+        relationships: { build: { data: { type: "builds", id: build.id } } },
+      },
+    });
+  }
+
+  console.log(`TestFlight build ${build.attributes.version} is VALID and ready for internal testing!`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

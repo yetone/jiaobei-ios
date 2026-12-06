@@ -1,0 +1,6 @@
+.DS_Store
+xcuserdata/
+DerivedData/
+# Release artifacts and signing material stay local
+build/*
+!build/ExportOptions.plist
