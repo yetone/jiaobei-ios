@@ -599,7 +599,12 @@ struct ContentView: View {
     /// 统一 52pt 等高按钮栏，浅/深色高对比度自动适配
     private var primaryActionBar: some View {
         HStack(spacing: 10) {
-            if viewModel.streamState == .unauthorized {
+            if viewModel.sensorSource == .airPods && viewModel.motionPermission == .notDetermined {
+                Button("允许运动与健身权限") {
+                    Task { await viewModel.requestMotionPermission() }
+                }
+                .buttonStyle(JiaobeiActionButtonStyle(emphasis: .primary))
+            } else if viewModel.streamState == .unauthorized {
                 Button("前往系统设置授权") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)

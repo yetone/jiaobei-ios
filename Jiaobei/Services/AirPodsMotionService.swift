@@ -7,6 +7,8 @@ import simd
 final class AirPodsMotionService: NSObject {
     private let headphoneManager = CMHeadphoneMotionManager()
     private let deviceManager = CMMotionManager()
+    private let activityManager = CMMotionActivityManager()
+    private let pedometer = CMPedometer()
     private let motionQueue: OperationQueue = {
         let queue = OperationQueue()
         queue.name = "com.yetone.jiaobei.motion"
@@ -38,6 +40,44 @@ final class AirPodsMotionService: NSObject {
         case .iphoneIMU:
             startIPhoneIMU()
         }
+    }
+
+    // MARK: - 「运动与健身」权限
+
+    static var permission: MotionPermission {
+        switch CMHeadphoneMotionManager.authorizationStatus() {
+        case .authorized: return .granted
+        case .denied: return .denied
+        case .restricted: return .restricted
+        case .notDetermined: return .notDetermined
+        @unknown default: return .notDetermined
+        }
+    }
+
+    /// 主动弹出「运动与健身」系统授权框。
+    ///
+    /// `CMHeadphoneMotionManager.startDeviceMotionUpdates` 只会在 AirPods 已连接并开始推送时才触发授权框，
+    /// 没连耳机的首次启动里用户永远等不到这个弹窗。这里改用同属「运动与健身」权限的运动活动查询来触发，
+    /// 不依赖耳机连接状态；授权结果对 AirPods 姿态数据同样生效。
+    func requestPermission() async -> MotionPermission {
+        guard Self.permission == .notDetermined else { return Self.permission }
+
+        if CMMotionActivityManager.isActivityAvailable() {
+            let now = Date()
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                activityManager.queryActivityStarting(from: now.addingTimeInterval(-60), to: now, to: .main) { _, _ in
+                    continuation.resume()
+                }
+            }
+        } else if CMPedometer.isStepCountingAvailable() {
+            let now = Date()
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                pedometer.queryPedometerData(from: now.addingTimeInterval(-60), to: now) { _, _ in
+                    continuation.resume()
+                }
+            }
+        }
+        return Self.permission
     }
 
     func stop() {

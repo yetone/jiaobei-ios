@@ -141,6 +141,16 @@ enum EarbudSide: String, Codable, Equatable, Sendable {
     }
 }
 
+/// 「运动与健身」权限状态（AirPods 姿态数据所需）
+enum MotionPermission: Equatable, Sendable {
+    case notDetermined
+    case granted
+    /// 用户在本应用拒绝过，可在系统设置里为本应用重新开启
+    case denied
+    /// 系统级关闭（「隐私与安全性 → 运动与健身 → 健身记录」）或受限
+    case restricted
+}
+
 /// 传感器连接与数据流状态（诚实反馈，绝不模拟伪造）
 enum SensorStreamState: Equatable, Sendable {
     case unauthorized

@@ -121,22 +121,49 @@ struct AirPodsGuideSheet: View {
                 )
                 Divider().padding(.leading, 34)
                 guideItem(
-                    number: "3",
+                    number: viewModel.motionPermission == .granted ? nil : "3",
                     title: "允许「运动与健身」权限",
-                    detail: "系统询问是否允许访问运动与健身活动时，选择「允许」。若曾拒绝，可点下方按钮前往系统设置重新开启。"
+                    detail: permissionDetail
                 )
             }
 
             liveSensorStatusCard
 
-            if viewModel.streamState == .unauthorized {
+            switch viewModel.motionPermission {
+            case .notDetermined:
+                Button("允许访问运动与健身") {
+                    Task { await viewModel.requestMotionPermission() }
+                }
+                .buttonStyle(JiaobeiActionButtonStyle(emphasis: .secondary))
+            case .denied, .restricted:
                 Button("前往系统设置开启权限") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
                 }
                 .buttonStyle(JiaobeiActionButtonStyle(emphasis: .secondary))
+            case .granted:
+                EmptyView()
             }
+        }
+        .task {
+            // 进入这一步就主动请求，不再等 AirPods 连上后才由系统被动弹窗
+            if viewModel.motionPermission == .notDetermined {
+                await viewModel.requestMotionPermission()
+            }
+        }
+    }
+
+    private var permissionDetail: String {
+        switch viewModel.motionPermission {
+        case .notDetermined:
+            return "系统弹窗询问时选择「允许」。没看到弹窗就点下方按钮。"
+        case .granted:
+            return "已允许。"
+        case .denied:
+            return "之前选了「不允许」。点下方按钮，在系统设置里打开「运动与健身」。"
+        case .restricted:
+            return "系统已关闭健身记录。请到「设置 → 隐私与安全性 → 运动与健身」打开「健身记录」，再回到本应用。"
         }
     }
 
@@ -400,14 +427,22 @@ struct AirPodsGuideSheet: View {
         )
     }
 
-    private func guideItem(number: String, title: String, detail: String) -> some View {
+    /// number 为 nil 时显示已完成的勾
+    private func guideItem(number: String?, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(number)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color(.systemBackground))
-                .frame(width: 22, height: 22)
-                .background(Circle().fill(Color(.label)))
-                .padding(.top, 1)
+            Group {
+                if let number {
+                    Text(number)
+                        .font(.caption.weight(.semibold))
+                } else {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                }
+            }
+            .foregroundStyle(Color(.systemBackground))
+            .frame(width: 22, height: 22)
+            .background(Circle().fill(number == nil ? Color.green : Color(.label)))
+            .padding(.top, 1)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)

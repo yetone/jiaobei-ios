@@ -8,6 +8,7 @@ import simd
 final class JiaobeiViewModel {
     // MARK: - 用户可见状态
     private(set) var streamState: SensorStreamState = .waitingForConnection
+    private(set) var motionPermission: MotionPermission = AirPodsMotionService.permission
     private(set) var phase: RitualPhase = .readyForFirst
     private(set) var liveQuaternion: simd_quatf = simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
     private(set) var liveFlatNormalY: Float = 1.0
@@ -234,6 +235,25 @@ final class JiaobeiViewModel {
 
     func setSceneActive(_ active: Bool) {
         soundEngine.setAppActive(active)
+        if active {
+            refreshMotionPermission()
+        }
+    }
+
+    /// 主动弹出「运动与健身」授权框（不依赖 AirPods 是否已连接）
+    func requestMotionPermission() async {
+        _ = await motionService.requestPermission()
+        refreshMotionPermission()
+    }
+
+    /// 权限变化后（系统弹窗作答、从系统设置返回）重启 AirPods 数据流，避免停留在旧状态
+    func refreshMotionPermission() {
+        let latest = AirPodsMotionService.permission
+        guard latest != motionPermission else { return }
+        motionPermission = latest
+        if hasStarted && sensorSource == .airPods {
+            motionService.start(source: .airPods)
+        }
     }
 
     func stopSensors() {
