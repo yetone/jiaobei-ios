@@ -18,12 +18,8 @@ struct FaceExampleView: View {
 
     private func column(face: CupFace, title: String, note: String) -> some View {
         VStack(spacing: 8) {
-            VStack(spacing: 0) {
-                CupSilhouetteView(face: face, isActive: true, size: CGSize(width: 76, height: 36))
-                surface
-                    .frame(height: 6)
-            }
-            .frame(height: 50, alignment: .bottom)
+            CupSilhouetteView(face: face, isActive: true, size: CGSize(width: 76, height: 36))
+                .frame(height: 44)
 
             if showsAirPods {
                 Canvas { context, size in
@@ -61,15 +57,6 @@ struct FaceExampleView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(colorScheme == .dark ? Color(.tertiarySystemGroupedBackground) : Color(.systemGroupedBackground))
         )
-    }
-
-    private var surface: some View {
-        Canvas { context, size in
-            var line = Path()
-            line.move(to: CGPoint(x: 6, y: size.height / 2))
-            line.addLine(to: CGPoint(x: size.width - 6, y: size.height / 2))
-            context.stroke(line, with: .color(surfaceColor), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-        }
     }
 
     private var surfaceColor: Color {
