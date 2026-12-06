@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var showCalibration = false
     @State private var showHistory = false
     @State private var showSettings = false
+    @State private var showAcousticLab = false
     @AppStorage("com.yetone.jiaobei.hasSeenAirPodsGuide.v1") private var hasSeenGuide = false
     @FocusState private var isQuestionFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
@@ -92,6 +93,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showHistory) {
             HistorySheet(historyStore: viewModel.historyStore)
+        }
+        .sheet(isPresented: $showAcousticLab) {
+            AcousticLabSheet(viewModel: viewModel)
         }
         .sheet(isPresented: $showSettings) {
             SettingsSheet(viewModel: viewModel, onOpenGuide: {
@@ -209,15 +213,21 @@ struct ContentView: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.primary)
         } else if viewModel.phase.outcome == nil {
-            HStack(spacing: 12) {
-                Text("\(activeSourceLabel) · \(viewModel.currentPredictedFace.title)")
+            if viewModel.usesShakeToss {
+                Text("晃动手机，停手即落杯")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            } else {
+                HStack(spacing: 12) {
+                    Text("\(activeSourceLabel) · \(viewModel.currentPredictedFace.title)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
 
-                Button("回正") {
-                    viewModel.recenterYaw()
+                    Button("回正") {
+                        viewModel.recenterYaw()
+                    }
+                    .font(.footnote.weight(.medium))
                 }
-                .font(.footnote.weight(.medium))
             }
         }
     }
@@ -601,7 +611,7 @@ struct ContentView: View {
                     viewModel.sensorSource = .iphoneIMU
                 }
                 .buttonStyle(JiaobeiActionButtonStyle(emphasis: .secondary))
-            } else if !viewModel.activeCalibration.isUserCalibrated && viewModel.streamState.isStreaming {
+            } else if !viewModel.usesShakeToss && !viewModel.activeCalibration.isUserCalibrated && viewModel.streamState.isStreaming {
                 Button("校准平面朝上") {
                     showCalibration = true
                 }
@@ -627,7 +637,7 @@ struct ContentView: View {
                     viewModel.lockCurrentCupManually()
                 }
                 .buttonStyle(JiaobeiActionButtonStyle(emphasis: .secondary))
-                .disabled(!viewModel.streamState.isStreaming)
+                .disabled(!viewModel.canLockManually)
             }
 
             if viewModel.phase != .readyForFirst {
@@ -712,6 +722,17 @@ struct ContentView: View {
     private func handleInitialPresentation() {
         #if targetEnvironment(simulator)
         let env = ProcessInfo.processInfo.environment
+        if let rounds = env["JIAOBEI_REPLAY_SHAKE"].flatMap(Int.init), rounds > 0 {
+            hasSeenGuide = true
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                await viewModel.runSimulatorShakeReplay(divinations: rounds)
+                if env["JIAOBEI_REPLAY_SHOW_HISTORY"] == "1" {
+                    showHistory = true
+                }
+            }
+            return
+        }
         if env["JIAOBEI_DEMO_STATE"] == "second" {
             hasSeenGuide = true
             viewModel.runSimulatorDebugThrow(forceFlatUp: true)
@@ -741,6 +762,22 @@ struct ContentView: View {
             viewModel.runSimulatorDebugThrow(forceFlatUp: true)
             viewModel.runSimulatorDebugThrow(forceFlatUp: false)
             return
+        }
+        switch env["JIAOBEI_SHOW_SHEET"] {
+        case "acoustic":
+            hasSeenGuide = true
+            showAcousticLab = true
+            return
+        case "calibration":
+            hasSeenGuide = true
+            showCalibration = true
+            return
+        case "history":
+            hasSeenGuide = true
+            showHistory = true
+            return
+        default:
+            break
         }
         if env["JIAOBEI_SHOW_GUIDE"] == "1" {
             showGuide = true

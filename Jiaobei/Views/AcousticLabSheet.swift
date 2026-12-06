@@ -29,11 +29,22 @@ struct AcousticLabSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                hardwareRouteSection
-                calibrationSection
-                liveTestAndBenchmarkSection
-                experimentalModeSection
+            ScrollViewReader { proxy in
+                Form {
+                    hardwareRouteSection
+                    calibrationSection
+                        .id("calibration")
+                    liveTestAndBenchmarkSection
+                    experimentalModeSection
+                }
+                #if targetEnvironment(simulator)
+                .task {
+                    if ProcessInfo.processInfo.environment["JIAOBEI_LAB_SCROLL"] == "calibration" {
+                        try? await Task.sleep(for: .milliseconds(500))
+                        proxy.scrollTo("calibration", anchor: .top)
+                    }
+                }
+                #endif
             }
             .navigationTitle("双耳声学实验室")
             .navigationBarTitleDisplayMode(.inline)

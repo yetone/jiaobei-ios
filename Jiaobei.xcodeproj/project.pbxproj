@@ -28,19 +28,24 @@
 		656627BC18EBB68CADE2B2AB /* AirPodsGuideSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8AB37F23ED52F0129CBFC7C /* AirPodsGuideSheet.swift */; };
 		709CDEC46F92ED6BFBF54265 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9F70F25CFC87EC1E011A4344 /* Assets.xcassets */; };
 		71E738418A1678E4D3464498 /* sfx_clack_3.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 89022074547EFDB1E039ED47 /* sfx_clack_3.m4a */; };
+		750566B509C445E2896CE585 /* FaceExampleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFB07E1A79EB9720D11536BA /* FaceExampleView.swift */; };
 		753524C53D439933E2C0875F /* sfx_clack_2.m4a in Resources */ = {isa = PBXBuildFile; fileRef = FD6122355934C550AB89F5F2 /* sfx_clack_2.m4a */; };
 		8078032431A77C4689FB1634 /* OrientationLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D59D12F36DA353ED18D61F5 /* OrientationLock.swift */; };
 		80BF588974A4FED87F96EDB7 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5BFF1F114D989FD3F8695C /* ContentView.swift */; };
+		851C693AC565AD6A2C7BCC9C /* SyntheticShakeTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37E9D361E0A877873F735E52 /* SyntheticShakeTrace.swift */; };
 		90266C94A8427C4F4262682C /* AirPodsPlacementDiagramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A0FB85FE60E8294774C7444 /* AirPodsPlacementDiagramView.swift */; };
 		94C1971CAA9D6AB0C9D357E1 /* outcome_lijiao.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F3DA497D3CEE564EB021D5A3 /* outcome_lijiao.m4a */; };
+		9883CF829D94096B51F5F680 /* ShakeTossModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8BD4A8EF3094017720B563 /* ShakeTossModel.swift */; };
 		9CD2666F8CF05A0506DE00FA /* bgm_temple_zen.m4a in Resources */ = {isa = PBXBuildFile; fileRef = CF46DF70E8C0E900D72C76F0 /* bgm_temple_zen.m4a */; };
 		AFD68E9869216ACBF768CD42 /* ActionButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06E7C7E268762CDC186719C /* ActionButtonStyle.swift */; };
+		B76FD57666DA4D92B872491C /* ShakeTossModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8231A4386F990E9DB57A50 /* ShakeTossModelTests.swift */; };
 		BE52D275FF9C7A69A043F307 /* JiaobeiSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8A665DF04BCDC37B34756D /* JiaobeiSceneView.swift */; };
 		C35BCA432BD174FC8BD5ECBB /* ThrowDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 315D4D1B2B30B5480CEE150D /* ThrowDetector.swift */; };
 		CA2B70B32CFEAC15097FFAEF /* AcousticProbeTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0341705113E3C56003202B57 /* AcousticProbeTypes.swift */; };
 		D1C03AF23BFD8C73AC5BD10E /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4055171CF1E68AA81186E54 /* HistoryStore.swift */; };
 		E23E76AF216F71B1F939EFF3 /* AcousticProbeDSP.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EFFFD09C6160DDCE1A3300 /* AcousticProbeDSP.swift */; };
 		E3047F3645013CC2F96BF288 /* OrientationMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F705F341C76EC3EDCA9854C /* OrientationMath.swift */; };
+		E88856B7514AE583932921A3 /* AirPodsSideDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */; };
 		F1045B32B96DB76A824FAB19 /* sfx_launch.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EC2E2FE8D74791C7C69F3235 /* sfx_launch.m4a */; };
 		F2A8710CF7D71183DCAAAD1A /* AcousticLabSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355BF7552B2C5BFB9F1340B1 /* AcousticLabSheet.swift */; };
 		FA9A4CE950694903785360C7 /* HistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5D6D67065B7C73B6BC6A5B /* HistorySheet.swift */; };
@@ -65,6 +70,7 @@
 		249A397215F3A1A43543F304 /* outcome_shengjiao.m4a */ = {isa = PBXFileReference; path = outcome_shengjiao.m4a; sourceTree = "<group>"; };
 		315D4D1B2B30B5480CEE150D /* ThrowDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThrowDetector.swift; sourceTree = "<group>"; };
 		355BF7552B2C5BFB9F1340B1 /* AcousticLabSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticLabSheet.swift; sourceTree = "<group>"; };
+		37E9D361E0A877873F735E52 /* SyntheticShakeTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyntheticShakeTrace.swift; sourceTree = "<group>"; };
 		5A5D6D67065B7C73B6BC6A5B /* HistorySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySheet.swift; sourceTree = "<group>"; };
 		614D3F4B235297939792831A /* AirPodsMotionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPodsMotionService.swift; sourceTree = "<group>"; };
 		68016446D496408F194B543B /* outcome_xiaojiao.m4a */ = {isa = PBXFileReference; path = outcome_xiaojiao.m4a; sourceTree = "<group>"; };
@@ -78,13 +84,17 @@
 		8774158230837AAA1002B956 /* sfx_clack_1.m4a */ = {isa = PBXFileReference; path = sfx_clack_1.m4a; sourceTree = "<group>"; };
 		879A5DCFDE7C7BA9A5D26A94 /* CupSilhouetteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CupSilhouetteView.swift; sourceTree = "<group>"; };
 		89022074547EFDB1E039ED47 /* sfx_clack_3.m4a */ = {isa = PBXFileReference; path = sfx_clack_3.m4a; sourceTree = "<group>"; };
+		8A8231A4386F990E9DB57A50 /* ShakeTossModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeTossModelTests.swift; sourceTree = "<group>"; };
 		8B10E32DCB69E1F5DFB2755B /* AcousticProbeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticProbeService.swift; sourceTree = "<group>"; };
 		8D59D12F36DA353ED18D61F5 /* OrientationLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrientationLock.swift; sourceTree = "<group>"; };
 		91F48B5E45F31E54287A0AF3 /* JiaobeiMeshBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiaobeiMeshBuilder.swift; sourceTree = "<group>"; };
 		9F70F25CFC87EC1E011A4344 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9FD390E1C3CD539CADF4ED2A /* JiaobeiTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JiaobeiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPodsSideDrawing.swift; sourceTree = "<group>"; };
 		BB8A665DF04BCDC37B34756D /* JiaobeiSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiaobeiSceneView.swift; sourceTree = "<group>"; };
 		BCB626EBFA755BD0081497EE /* Jiaobei.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Jiaobei.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BFB07E1A79EB9720D11536BA /* FaceExampleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceExampleView.swift; sourceTree = "<group>"; };
+		CB8BD4A8EF3094017720B563 /* ShakeTossModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShakeTossModel.swift; sourceTree = "<group>"; };
 		CF46DF70E8C0E900D72C76F0 /* bgm_temple_zen.m4a */ = {isa = PBXFileReference; path = bgm_temple_zen.m4a; sourceTree = "<group>"; };
 		D06E7C7E268762CDC186719C /* ActionButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionButtonStyle.swift; sourceTree = "<group>"; };
 		D60A53B5524A1ACB8F0B4955 /* ThrowDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThrowDetectorTests.swift; sourceTree = "<group>"; };
@@ -114,6 +124,7 @@
 				0341705113E3C56003202B57 /* AcousticProbeTypes.swift */,
 				1627EB3B2DD500E2F15CC9BD /* JiaobeiTypes.swift */,
 				6F705F341C76EC3EDCA9854C /* OrientationMath.swift */,
+				CB8BD4A8EF3094017720B563 /* ShakeTossModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -179,6 +190,7 @@
 			children = (
 				9F70F25CFC87EC1E011A4344 /* Assets.xcassets */,
 				DF40DAF4FCC6A308D1124BE3 /* JiaobeiApp.swift */,
+				ECD27E51B842AFCBC80A69BE /* Debug */,
 				4167753B380AF6F4BCC42633 /* Models */,
 				E619E809AD62188A832E35CE /* Rendering */,
 				8E3CFB25BA21ACE964F72911 /* Resources */,
@@ -196,9 +208,11 @@
 				D06E7C7E268762CDC186719C /* ActionButtonStyle.swift */,
 				D8AB37F23ED52F0129CBFC7C /* AirPodsGuideSheet.swift */,
 				7A0FB85FE60E8294774C7444 /* AirPodsPlacementDiagramView.swift */,
+				B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */,
 				6E947405E480D9B5C9BB411F /* CalibrationSheet.swift */,
 				7E5BFF1F114D989FD3F8695C /* ContentView.swift */,
 				879A5DCFDE7C7BA9A5D26A94 /* CupSilhouetteView.swift */,
+				BFB07E1A79EB9720D11536BA /* FaceExampleView.swift */,
 				5A5D6D67065B7C73B6BC6A5B /* HistorySheet.swift */,
 				6CDC503F640B1ABAA33B82F5 /* SettingsSheet.swift */,
 			);
@@ -214,11 +228,20 @@
 			path = Rendering;
 			sourceTree = "<group>";
 		};
+		ECD27E51B842AFCBC80A69BE /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				37E9D361E0A877873F735E52 /* SyntheticShakeTrace.swift */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
 		EEDDDD0DF2EFADA3366632C1 /* JiaobeiTests */ = {
 			isa = PBXGroup;
 			children = (
 				70CAFEACBEA777547D49FABC /* AcousticProbeDSPTests.swift */,
 				00611A98FFADB122B0F7C323 /* OrientationMathTests.swift */,
+				8A8231A4386F990E9DB57A50 /* ShakeTossModelTests.swift */,
 				D60A53B5524A1ACB8F0B4955 /* ThrowDetectorTests.swift */,
 			);
 			path = JiaobeiTests;
@@ -359,9 +382,11 @@
 				656627BC18EBB68CADE2B2AB /* AirPodsGuideSheet.swift in Sources */,
 				34065699CF5A765BC1D6770D /* AirPodsMotionService.swift in Sources */,
 				90266C94A8427C4F4262682C /* AirPodsPlacementDiagramView.swift in Sources */,
+				E88856B7514AE583932921A3 /* AirPodsSideDrawing.swift in Sources */,
 				0E0E4386DC687DB031C6C84E /* CalibrationSheet.swift in Sources */,
 				80BF588974A4FED87F96EDB7 /* ContentView.swift in Sources */,
 				02EAB0988FDA9E229D63C843 /* CupSilhouetteView.swift in Sources */,
+				750566B509C445E2896CE585 /* FaceExampleView.swift in Sources */,
 				FA9A4CE950694903785360C7 /* HistorySheet.swift in Sources */,
 				D1C03AF23BFD8C73AC5BD10E /* HistoryStore.swift in Sources */,
 				11D12B61695F95CFB1DA3899 /* JiaobeiApp.swift in Sources */,
@@ -372,6 +397,8 @@
 				8078032431A77C4689FB1634 /* OrientationLock.swift in Sources */,
 				E3047F3645013CC2F96BF288 /* OrientationMath.swift in Sources */,
 				14F7603DE9E6E67CC25BB409 /* SettingsSheet.swift in Sources */,
+				9883CF829D94096B51F5F680 /* ShakeTossModel.swift in Sources */,
+				851C693AC565AD6A2C7BCC9C /* SyntheticShakeTrace.swift in Sources */,
 				C35BCA432BD174FC8BD5ECBB /* ThrowDetector.swift in Sources */,
 				3A7500D4173B4B4E43913AD9 /* WoodSoundEngine.swift in Sources */,
 			);
@@ -383,6 +410,7 @@
 			files = (
 				21DA35C79F5564FEA6C4798B /* AcousticProbeDSPTests.swift in Sources */,
 				4901E6C0C3F4E0DA72FDB7E4 /* OrientationMathTests.swift in Sources */,
+				B76FD57666DA4D92B872491C /* ShakeTossModelTests.swift in Sources */,
 				62A1305BA7D580FE9CBAB6C5 /* ThrowDetectorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

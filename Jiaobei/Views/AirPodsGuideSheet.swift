@@ -47,6 +47,13 @@ struct AirPodsGuideSheet: View {
                     .frame(maxWidth: .infinity)
             }
             .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            #if targetEnvironment(simulator)
+            .onAppear {
+                if let s = ProcessInfo.processInfo.environment["JIAOBEI_GUIDE_STEP"].flatMap(Int.init) {
+                    step = max(0, min(totalSteps - 1, s))
+                }
+            }
+            #endif
             .navigationTitle("AirPods 连接与配置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -198,8 +205,12 @@ struct AirPodsGuideSheet: View {
             stepHeader(
                 symbol: "level",
                 title: "确认主耳并校准正反面",
-                summary: "传统掷筊是两杯同时抛掷，但 iOS 每次仅允许读取一只主耳的姿态传感器，因此采用单耳连抛两杯凑齐一卦。平放校准一次即可把所选面对齐「平面朝上」。"
+                summary: "传统掷筊是两杯同时抛掷，但 iOS 每次仅允许读取一只主耳的姿态传感器，因此采用单耳连抛两杯凑齐一卦。耳塞朝上算「平面」，翻过来耳塞朝下算「凸面」。"
             )
+
+            groupedCard {
+                FaceExampleView()
+            }
 
             groupedCard {
                 guideItem(
@@ -211,13 +222,13 @@ struct AirPodsGuideSheet: View {
                 guideItem(
                     number: "2",
                     title: "平放并一键校准",
-                    detail: "把主耳稳稳平放在枕头或桌面上，轻点下方「设当前面为平面朝上」。"
+                    detail: "把主耳耳塞朝上平放在枕头或桌面上（如上图「平面朝上」），轻点下方「设当前面为平面朝上」。"
                 )
                 Divider().padding(.leading, 34)
                 guideItem(
                     number: "3",
                     title: "翻转验证两面切换",
-                    detail: "把耳机翻个面，确认下方实时朝向从「平面朝上」切换为「凸面朝上」即校准完成。"
+                    detail: "把耳机翻个面，让它耳塞朝下自然侧躺，确认下方实时朝向切换为「凸面朝上」即校准完成。"
                 )
             }
 
@@ -249,13 +260,13 @@ struct AirPodsGuideSheet: View {
             )
 
             groupedCard {
-                outcomeRow(title: "聖筊", combo: "一平一凸", desc: "同意，可以放心去做")
+                outcomeRow(title: "聖筊", combo: "一平一凸", desc: "同意，可以放心去做", faces: [.flatUp, .convexUp])
                 Divider()
-                outcomeRow(title: "笑筊", combo: "两平朝上", desc: "笑而不答，把问题想清楚再掷一次")
+                outcomeRow(title: "笑筊", combo: "两平朝上", desc: "笑而不答，把问题想清楚再掷一次", faces: [.flatUp, .flatUp])
                 Divider()
-                outcomeRow(title: "陰筊", combo: "两凸朝上", desc: "暂不建议，先缓一缓观望")
+                outcomeRow(title: "陰筊", combo: "两凸朝上", desc: "暂不建议，先缓一缓观望", faces: [.convexUp, .convexUp])
                 Divider()
-                outcomeRow(title: "立筊", combo: "杯身侧立", desc: "极其罕见，说明有特别需要留意的细节")
+                outcomeRow(title: "立筊", combo: "杯身侧立", desc: "极其罕见，说明有特别需要留意的细节", faces: [.standing])
             }
 
             groupedCard {
@@ -410,7 +421,7 @@ struct AirPodsGuideSheet: View {
         }
     }
 
-    private func outcomeRow(title: String, combo: String, desc: String) -> some View {
+    private func outcomeRow(title: String, combo: String, desc: String, faces: [CupFace]) -> some View {
         HStack(spacing: 12) {
             Text(title)
                 .font(.headline.weight(.semibold))
@@ -426,6 +437,12 @@ struct AirPodsGuideSheet: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            HStack(spacing: 4) {
+                ForEach(Array(faces.enumerated()), id: \.offset) { _, face in
+                    CupSilhouetteView(face: face, isActive: true, size: CGSize(width: 30, height: 15))
+                }
+            }
+            .accessibilityHidden(true)
         }
     }
 }
