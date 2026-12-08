@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 /**
  * Upload build/export/Jiaobei.ipa to App Store Connect (TestFlight),
- * wait for Apple processing, and set Chinese beta release notes.
+ * wait for Apple processing, set Chinese beta release notes, then attach the
+ * build to every beta group and submit it for beta review.
  *
  * Prerequisites:
  *   1. App record for Bundle ID `me.yetone.jiaobei` created once in App Store Connect.
  *   2. ASC API Key `.p8` in ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8
+ *      (Admin role: beta groups reject lower-role keys with 403 FORBIDDEN_ERROR).
+ *
+ * Set SKIP_DISTRIBUTE=1 to stop after the release notes: the build is uploaded
+ * but not added to any beta group nor submitted for beta review.
  */
 
 import { execFileSync } from "node:child_process";
@@ -141,7 +146,72 @@ async function main() {
     });
   }
 
-  console.log(`TestFlight build ${build.attributes.version} is VALID and ready for internal testing!`);
+  // 5. Attach the build to every beta group (internal + external) and submit it for
+  // beta review. Without this the build sits in App Store Connect but never reaches
+  // testers — the public link keeps serving the previous version. Only an Admin-level
+  // API key is allowed to touch beta groups, so this script is pinned to that key.
+  if (!process.env.SKIP_DISTRIBUTE) {
+    const groups = await asc(
+      "GET",
+      `/v1/apps/${app.id}/betaGroups?limit=200&fields[betaGroups]=name,isInternalGroup,hasAccessToAllBuilds,publicLink`
+    );
+    const targets = groups.json.data || [];
+    if (targets.length === 0) {
+      console.error("No beta groups found for this app; cannot distribute the build.");
+      process.exit(1);
+    }
+    for (const g of targets) {
+      if (g.attributes.isInternalGroup && g.attributes.hasAccessToAllBuilds) {
+        // Such groups already receive every build automatically.
+        console.log(`Group "${g.attributes.name}" gets all builds automatically; skipping.`);
+        continue;
+      }
+      const attached = await asc("POST", `/v1/betaGroups/${g.id}/relationships/builds`, {
+        data: [{ type: "builds", id: build.id }],
+      });
+      if (attached.status >= 300) {
+        console.error(
+          `Failed to attach build to group "${g.attributes.name}": ` +
+            `${attached.json?.errors?.[0]?.code} ${attached.json?.errors?.[0]?.detail ?? ""}`
+        );
+        process.exit(1);
+      }
+      console.log(
+        `Attached build ${build.attributes.version} to group "${g.attributes.name}"` +
+          `${g.attributes.isInternalGroup ? " (internal)" : " (external)"}.`
+      );
+    }
+
+    const submitted = await asc("POST", "/v1/betaAppReviewSubmissions", {
+      data: {
+        type: "betaAppReviewSubmissions",
+        relationships: { build: { data: { type: "builds", id: build.id } } },
+      },
+    });
+    if (submitted.status >= 300) {
+      const code = submitted.json?.errors?.[0]?.code;
+      // Already submitted (422 INVALID_QC_STATE) is fine — it just means review is in flight.
+      if (submitted.status !== 422) {
+        console.error(`Beta review submission failed: ${code} ${submitted.json?.errors?.[0]?.detail ?? ""}`);
+        process.exit(1);
+      }
+      console.log(`Beta review already submitted (${code}).`);
+    } else {
+      console.log(
+        `Submitted build ${build.attributes.version} for beta review: ` +
+          `${submitted.json?.data?.attributes?.betaReviewState}.`
+      );
+    }
+
+    const review = await asc("GET", `/v1/builds/${build.id}/betaAppReviewSubmission`);
+    console.log(`betaReviewState: ${review.json?.data?.attributes?.betaReviewState ?? "not submitted"}`);
+    console.log(
+      "External testers only see this build once beta review approves it " +
+        `(check: /v1/builds/${build.id}/betaAppReviewSubmission → APPROVED).`
+    );
+  }
+
+  console.log(`TestFlight build ${build.attributes.version} is VALID and distributed.`);
 }
 
 main().catch((err) => {
