@@ -11,12 +11,15 @@
  *
  * Set SKIP_DISTRIBUTE=1 to stop after the release notes: the build is uploaded
  * but not added to any beta group nor submitted for beta review.
+ * Set SKIP_UPLOAD=1 to resume after altool already uploaded this IPA (e.g. a later
+ * step failed): it skips altool and picks up at processing.
  */
 
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const BUNDLE_ID = "me.yetone.jiaobei";
 const KEY_ID = process.env.ASC_KEY_ID || "36X8J77SU2";
@@ -28,7 +31,7 @@ const KEY_PATH = path.join(
   `AuthKey_${KEY_ID}.p8`
 );
 const IPA_PATH = path.resolve(
-  path.dirname(new URL(import.meta.url).pathname),
+  path.dirname(fileURLToPath(import.meta.url)),
   "../build/export/Jiaobei.ipa"
 );
 const WHATS_NEW =
@@ -51,14 +54,26 @@ function makeJWT() {
 }
 
 async function asc(method, endpoint, body) {
-  const res = await fetch(`https://api.appstoreconnect.apple.com${endpoint}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${makeJWT()}`,
-      ...(body ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  // A dropped connection to App Store Connect shouldn't kill a release that has
+  // already uploaded, so network-level failures are retried a few times.
+  let res;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(`https://api.appstoreconnect.apple.com${endpoint}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${makeJWT()}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      break;
+    } catch (err) {
+      if (attempt >= 4) throw err;
+      console.warn(`${method} ${endpoint.split("?")[0]} failed (${err.cause?.code ?? err.message}); retrying...`);
+      await sleep(5000 * attempt);
+    }
+  }
   const text = await res.text();
   return { status: res.status, json: text ? JSON.parse(text) : {} };
 }
@@ -86,6 +101,9 @@ async function main() {
   const plist = execFileSync("sh", ["-c", `unzip -p "$1" 'Payload/*.app/Info.plist' | plutil -convert json -o - -`, "sh", IPA_PATH]);
   const info = JSON.parse(plist.toString());
   const buildNumber = info.CFBundleVersion;
+  if (process.env.SKIP_UPLOAD) {
+    console.log(`SKIP_UPLOAD set: not uploading; resuming with ${info.CFBundleShortVersionString} build ${buildNumber}.`);
+  } else {
   console.log(`Uploading ${IPA_PATH} (${info.CFBundleShortVersionString} build ${buildNumber}) ...`);
   let uploadLog = "";
   try {
@@ -104,6 +122,7 @@ async function main() {
   if (/UPLOAD FAILED|Failed to upload/.test(uploadLog)) {
     console.error("altool reported a failed upload.");
     process.exit(1);
+  }
   }
 
   // 3. Poll until latest build finishes processing
