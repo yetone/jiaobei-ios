@@ -47,7 +47,7 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "questionmark.circle")
                     }
-                    .accessibilityLabel("AirPods 连接与配置教程")
+                    .accessibilityLabel("使用与配置引导")
 
                     Button {
                         showCalibration = true
@@ -86,7 +86,13 @@ struct ContentView: View {
             isQuestionFocused = false
         }
         .sheet(isPresented: $showGuide) {
-            AirPodsGuideSheet(viewModel: viewModel)
+            AirPodsGuideSheet(viewModel: viewModel, onOpenAcousticLab: {
+                showGuide = false
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(260))
+                    showAcousticLab = true
+                }
+            })
         }
         .sheet(isPresented: $showCalibration) {
             CalibrationSheet(viewModel: viewModel)
@@ -180,7 +186,7 @@ struct ContentView: View {
                     .multilineTextAlignment(.center)
 
                 if viewModel.sensorSource == .airPods {
-                    Button("查看 AirPods 连接与配置教程") {
+                    Button("查看图文配置引导") {
                         showGuide = true
                     }
                     .font(.footnote.weight(.medium))
@@ -797,6 +803,10 @@ struct ContentView: View {
         case "history":
             hasSeenGuide = true
             showHistory = true
+            return
+        case "settings":
+            hasSeenGuide = true
+            showSettings = true
             return
         default:
             break

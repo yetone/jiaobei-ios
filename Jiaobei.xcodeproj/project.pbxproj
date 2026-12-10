@@ -14,6 +14,7 @@
 		11D12B61695F95CFB1DA3899 /* JiaobeiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF40DAF4FCC6A308D1124BE3 /* JiaobeiApp.swift */; };
 		14F7603DE9E6E67CC25BB409 /* SettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CDC503F640B1ABAA33B82F5 /* SettingsSheet.swift */; };
 		17732922669BF224C94547A5 /* outcome_xiaojiao.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 68016446D496408F194B543B /* outcome_xiaojiao.m4a */; };
+		1815A8D223DD1431C3016F7A /* AirPodsGuideComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B187765756B7EF888015DB1F /* AirPodsGuideComponents.swift */; };
 		21DA35C79F5564FEA6C4798B /* AcousticProbeDSPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70CAFEACBEA777547D49FABC /* AcousticProbeDSPTests.swift */; };
 		2635153E018D0A449DB92370 /* outcome_yinjiao.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8710A3CD0594F2CE2FCE59F3 /* outcome_yinjiao.m4a */; };
 		292AFA0EB5E492346514DDA0 /* JiaobeiViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08697920B59FF7A774F6C938 /* JiaobeiViewModel.swift */; };
@@ -45,7 +46,6 @@
 		D1C03AF23BFD8C73AC5BD10E /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4055171CF1E68AA81186E54 /* HistoryStore.swift */; };
 		E23E76AF216F71B1F939EFF3 /* AcousticProbeDSP.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EFFFD09C6160DDCE1A3300 /* AcousticProbeDSP.swift */; };
 		E3047F3645013CC2F96BF288 /* OrientationMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F705F341C76EC3EDCA9854C /* OrientationMath.swift */; };
-		E88856B7514AE583932921A3 /* AirPodsSideDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */; };
 		F1045B32B96DB76A824FAB19 /* sfx_launch.m4a in Resources */ = {isa = PBXBuildFile; fileRef = EC2E2FE8D74791C7C69F3235 /* sfx_launch.m4a */; };
 		F2A8710CF7D71183DCAAAD1A /* AcousticLabSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 355BF7552B2C5BFB9F1340B1 /* AcousticLabSheet.swift */; };
 		FA9A4CE950694903785360C7 /* HistorySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5D6D67065B7C73B6BC6A5B /* HistorySheet.swift */; };
@@ -90,7 +90,7 @@
 		91F48B5E45F31E54287A0AF3 /* JiaobeiMeshBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiaobeiMeshBuilder.swift; sourceTree = "<group>"; };
 		9F70F25CFC87EC1E011A4344 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9FD390E1C3CD539CADF4ED2A /* JiaobeiTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JiaobeiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPodsSideDrawing.swift; sourceTree = "<group>"; };
+		B187765756B7EF888015DB1F /* AirPodsGuideComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPodsGuideComponents.swift; sourceTree = "<group>"; };
 		BB8A665DF04BCDC37B34756D /* JiaobeiSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JiaobeiSceneView.swift; sourceTree = "<group>"; };
 		BCB626EBFA755BD0081497EE /* Jiaobei.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Jiaobei.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFB07E1A79EB9720D11536BA /* FaceExampleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceExampleView.swift; sourceTree = "<group>"; };
@@ -206,9 +206,9 @@
 			children = (
 				355BF7552B2C5BFB9F1340B1 /* AcousticLabSheet.swift */,
 				D06E7C7E268762CDC186719C /* ActionButtonStyle.swift */,
+				B187765756B7EF888015DB1F /* AirPodsGuideComponents.swift */,
 				D8AB37F23ED52F0129CBFC7C /* AirPodsGuideSheet.swift */,
 				7A0FB85FE60E8294774C7444 /* AirPodsPlacementDiagramView.swift */,
-				B4E7D57127FB70536DB0C552 /* AirPodsSideDrawing.swift */,
 				6E947405E480D9B5C9BB411F /* CalibrationSheet.swift */,
 				7E5BFF1F114D989FD3F8695C /* ContentView.swift */,
 				879A5DCFDE7C7BA9A5D26A94 /* CupSilhouetteView.swift */,
@@ -379,10 +379,10 @@
 				08C860D0E8FA1BA64D5A8AEB /* AcousticProbeService.swift in Sources */,
 				CA2B70B32CFEAC15097FFAEF /* AcousticProbeTypes.swift in Sources */,
 				AFD68E9869216ACBF768CD42 /* ActionButtonStyle.swift in Sources */,
+				1815A8D223DD1431C3016F7A /* AirPodsGuideComponents.swift in Sources */,
 				656627BC18EBB68CADE2B2AB /* AirPodsGuideSheet.swift in Sources */,
 				34065699CF5A765BC1D6770D /* AirPodsMotionService.swift in Sources */,
 				90266C94A8427C4F4262682C /* AirPodsPlacementDiagramView.swift in Sources */,
-				E88856B7514AE583932921A3 /* AirPodsSideDrawing.swift in Sources */,
 				0E0E4386DC687DB031C6C84E /* CalibrationSheet.swift in Sources */,
 				80BF588974A4FED87F96EDB7 /* ContentView.swift in Sources */,
 				02EAB0988FDA9E229D63C843 /* CupSilhouetteView.swift in Sources */,

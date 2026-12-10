@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "guide-shake-phone.jpg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

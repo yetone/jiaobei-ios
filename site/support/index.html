@@ -3,56 +3,757 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>使用说明与支持 · 博杯 (Support)</title>
+  <title>使用说明与支持 · 博杯</title>
   <style>
-    :root { color-scheme: light dark; --bg: #ffffff; --fg: #111111; --muted: #666666; --line: rgba(128,128,128,0.22); --accent: #b42d26; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #000000; --fg: #f5f5f5; --muted: #a0a0a0; } }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; }
-    main { max-width: 680px; margin: 0 auto; padding: 56px 24px 80px; }
-    h1 { font-family: "Songti SC", "STSong", Georgia, serif; font-size: 32px; margin: 0 0 8px; }
-    .meta { color: var(--muted); font-size: 14px; margin: 0 0 32px; }
-    h2 { font-size: 18px; margin: 28px 0 10px; }
-    p, li { font-size: 15px; }
-    ol, ul { padding-left: 20px; }
-    li { margin: 8px 0; }
-    hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    footer { margin-top: 44px; color: var(--muted); font-size: 13px; }
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --inset: #f1efea;
+      --fill: rgba(22, 22, 21, 0.06);
+      --track: rgba(22, 22, 21, 0.09);
+      --line: rgba(22, 22, 21, 0.09);
+      --line-strong: rgba(22, 22, 21, 0.14);
+      --fg: #161615;
+      --fg-2: #66645f;
+      --fg-3: #95928b;
+      --accent: #9c2f28;
+      --ok: #3b7a56;
+      --ios-blue: #2f6bae;
+      --switch-off: rgba(120, 120, 128, 0.28);
+      --photo-filter: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111110;
+        --card: #1b1b1a;
+        --inset: #242422;
+        --fill: rgba(255, 255, 255, 0.08);
+        --track: rgba(255, 255, 255, 0.12);
+        --line: rgba(255, 255, 255, 0.10);
+        --line-strong: rgba(255, 255, 255, 0.16);
+        --fg: #f3f2ee;
+        --fg-2: #9b9891;
+        --fg-3: #6c6963;
+        --accent: #c75a52;
+        --ok: #559a72;
+        --ios-blue: #649ad6;
+        --switch-off: rgba(160, 160, 168, 0.30);
+        --photo-filter: brightness(0.95);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 44px 20px 76px;
+    }
+    .back {
+      display: inline-block;
+      font-size: 14px;
+      color: var(--fg-2);
+      text-decoration: none;
+      margin-bottom: 24px;
+    }
+    .back:hover { color: var(--fg); }
+    h1 {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .lead {
+      color: var(--fg-2);
+      font-size: 15px;
+      margin-top: 6px;
+      margin-bottom: 36px;
+    }
+    .section {
+      margin-bottom: 44px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 21px;
+      font-weight: 600;
+    }
+    .section-note {
+      font-size: 13px;
+      color: var(--fg-2);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 680px) {
+      .steps-grid, .dual-grid, .shake-card {
+        grid-template-columns: 1fr;
+      }
+      .section-head {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--fg-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .step-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .step-sub {
+      font-size: 13px;
+      color: var(--fg-2);
+      margin-top: 2px;
+    }
+    .photo {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--inset);
+      border: 1px solid var(--line);
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: var(--photo-filter);
+    }
+    .ratio-16-10 { aspect-ratio: 16 / 10; }
+    .ratio-16-9 { aspect-ratio: 16 / 9; }
+    .ratio-3-2 { aspect-ratio: 3 / 2; }
+    .badge {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 500;
+      color: #161615;
+      background: rgba(246, 245, 242, 0.92);
+      border: 1px solid rgba(22, 22, 21, 0.12);
+      border-radius: 999px;
+      padding: 3px 9px;
+      line-height: 1.25;
+    }
+    .badge.tl { top: 9px; left: 9px; }
+    .badge.tr { top: 9px; right: 9px; }
+    .badge.bl { bottom: 9px; left: 9px; }
+    .badge.br { bottom: 9px; right: 9px; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--fg-2);
+    }
+    .chips span {
+      border: 1px solid var(--line);
+      background: var(--inset);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .chips b {
+      font-weight: 500;
+      color: var(--fg-3);
+      margin-right: 2px;
+    }
+
+    /* High-fidelity iOS alert & settings previews */
+    .alert-stage {
+      background: var(--fill);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .ios-alert {
+      width: 236px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .ios-alert-body {
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .ios-alert-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .ios-alert-actions div {
+      padding: 7px 0;
+      color: var(--fg-3);
+    }
+    .ios-alert-actions div + div {
+      border-left: 1px solid var(--line);
+      color: var(--ios-blue);
+      font-weight: 600;
+    }
+    .focus-pill {
+      display: inline-block;
+      padding: 0 10px;
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+    }
+
+    .ios-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ios-mock {
+      background: var(--inset);
+      border: 1px solid var(--line-strong);
+      border-radius: 13px;
+      padding: 9px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ios-nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      height: 20px;
+    }
+    .ios-nav .nav-back {
+      position: absolute;
+      left: 0;
+      color: var(--ios-blue);
+    }
+    .ios-nav .nav-title {
+      font-weight: 600;
+    }
+    .ios-nav .nav-hint {
+      position: absolute;
+      right: 0;
+      font-size: 10.5px;
+      color: var(--fg-2);
+    }
+    .ios-sec {
+      font-size: 10px;
+      color: var(--fg-3);
+      padding-left: 8px;
+    }
+    .ios-group {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .ios-row + .ios-row { border-top: 1px solid var(--line); }
+    .ios-row.dim { opacity: 0.38; font-size: 12px; padding: 7px 11px; }
+    .ios-right { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg-2); }
+    .info-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.3px solid var(--ios-blue);
+      color: var(--ios-blue);
+      font: 600 11px/1 Georgia, serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 4px;
+      border: 1.7px solid var(--accent);
+      border-radius: 999px;
+    }
+    .ring i {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font: 700 9.5px/15px -apple-system, sans-serif;
+      text-align: center;
+      border: 1.5px solid var(--card);
+    }
+    .sw {
+      width: 40px;
+      height: 23px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+    }
+    .sw.on { background: var(--ok); justify-content: flex-end; }
+    .sw span {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    .arrow {
+      text-align: center;
+      color: var(--fg-3);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Face comparison */
+    .face-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .face-col {
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 7px 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .face-col.primary { border-color: var(--accent); }
+    .face-eq {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--fg-3);
+    }
+    .face-eq::before, .face-eq::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .face-cap { text-align: center; padding-top: 2px; }
+    .face-cap strong { display: block; font-size: 13px; }
+    .face-cap span { font-size: 11px; color: var(--fg-2); }
+
+    /* Outcomes */
+    .outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .outcome {
+      background: var(--inset);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .outcome-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    .outcome-top strong {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 15px;
+    }
+    .outcome-top .cups { display: flex; gap: 3px; align-items: center; }
+    .outcome small { font-size: 11px; color: var(--fg-2); }
+
+    /* Dual mode */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .vol-bar {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .vol-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .vol-head span { color: var(--fg-2); font-variant-numeric: tabular-nums; }
+    .vol-track {
+      position: relative;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--track);
+    }
+    .vol-pre {
+      position: absolute;
+      left: 0;
+      width: 60%;
+      top: 0;
+      bottom: 0;
+      border-radius: 3px 0 0 3px;
+      background: var(--fg-3);
+      opacity: 0.35;
+    }
+    .vol-zone {
+      position: absolute;
+      left: 60%;
+      width: 25%;
+      top: 0;
+      bottom: 0;
+      border-radius: 3px;
+      background: var(--fg);
+    }
+    .vol-ticks {
+      position: relative;
+      height: 15px;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--fg-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .vol-ticks span { position: absolute; top: 0; }
+    .tiny-note {
+      font-size: 12px;
+      color: var(--fg-3);
+      margin-top: 10px;
+    }
+
+    /* Phone shake */
+    .shake-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .shake-copy p {
+      font-size: 14px;
+      color: var(--fg-2);
+      margin-top: 6px;
+    }
+
+    a.mail { color: var(--accent); text-decoration: none; }
+    a.mail:hover { text-decoration: underline; }
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--fg-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="cup-flat">
+        <path d="M1.5 3.5 L28.5 3.5 Q15 21 1.5 3.5 Z" fill="#c28a57" stroke="#a82924" stroke-width="1.3" stroke-linejoin="round"/>
+      </g>
+      <g id="cup-convex">
+        <path d="M1.5 12.5 Q15 -5 28.5 12.5 Z" fill="#a82924"/>
+      </g>
+      <g id="cup-stand">
+        <path d="M10.5 1.5 L10.5 14.5 Q20 8 10.5 1.5 Z" fill="#a82924"/>
+      </g>
+    </defs>
+  </svg>
+
   <main>
-    <p><a href="../">← 返回博杯主页</a></p>
-    <h1>使用说明与技术支持</h1>
-    <p class="meta">博杯（Jiaobei）· AirPods 连接与常见问题</p>
+    <a class="back" href="../">← 返回博杯主页</a>
+    <h1>使用引导与支持</h1>
+    <p class="lead">按图操作即可完成 AirPods 离耳抛掷、双耳同抛或手机晃动起卦。</p>
 
-    <h2>如何配置 AirPods 离耳抛掷</h2>
-    <ol>
-      <li><strong>确认型号</strong>：需支持空间音频头部追踪的 AirPods（AirPods Pro 全系、AirPods 3 / 4、AirPods Max）。</li>
-      <li><strong>关闭「自动人耳检测」</strong>：打开 iPhone「设置 → 蓝牙 → 点击已连接的 AirPods 右侧 ⓘ → 关闭自动人耳检测」，防止耳机离耳几秒后暂停推送姿态数据。</li>
-      <li><strong>允许「运动与健身」权限</strong>：首次打开应用时请允许访问运动与健身活动。</li>
-      <li><strong>确认主耳并校准</strong>：iOS 每次仅读取一只主耳的姿态数据。平放主耳后在应用右上角点「校准」，设为「平面朝上」即可精准对齐正反面。</li>
-      <li><strong>安全轻抛</strong>：请务必朝枕头、被子或柔软沙发轻抛两回，切勿摔落硬地。</li>
-    </ol>
+    <section class="section">
+      <div class="section-head">
+        <h2>AirPods 四步上手</h2>
+        <span class="section-note">单只主耳连抛两回定卦</span>
+      </div>
 
-    <h2>如何开启「双耳同抛」（一抛定卦）？</h2>
-    <p>由于 iOS 系统同一时刻仅向应用开放一只主耳的陀螺仪姿态，博杯默认采用单耳连抛两杯的方式。如果你希望两只 AirPods 同时抛出、一抛定卦，可以按以下步骤开启「双耳同抛」声学感知：</p>
-    <ol>
-      <li>确认两只 AirPods 均已摘下离耳并保持蓝牙连接，将系统媒体音量调至 <strong>60%–85%</strong>。</li>
-      <li>进入右上角「设置 → 双耳声学感知实验室」，按照页面中的 AirPods 摆放示意图，在准备抛掷的床单或软垫上分别采样一次「平面朝上」（发声口朝上）与「凸面朝上」（发声口朝下贴垫）。</li>
-      <li>打开「开启双耳同抛模式」开关。此后同时轻抛两只耳机，3D 双杯同步在空中翻滚，主耳落地后自动听声辨识另一只耳机朝向并揭晓卦象。</li>
-    </ol>
-    <p>声学探测仅在设备本地实时分析，绝不录音保存或上传；若环境过于嘈杂导致副耳未能识别，可一键重试或随时切回经典单耳连抛模式。</p>
+      <div class="steps-grid">
+        <article class="card">
+          <div>
+            <div class="step-kicker">01 / 连接与授权</div>
+            <div class="step-title">取出耳机并连接</div>
+            <div class="step-sub">打开充电盒靠近 iPhone，取出任意一只，弹窗时点「允许」。</div>
+          </div>
+          <div class="photo ratio-16-10">
+            <img src="../images/guide-connect-airpods.jpg" alt="打开 AirPods 充电盒并取出一只耳机">
+          </div>
+          <div class="chips">
+            <b>支持</b>
+            <span>Pro 全系</span>
+            <span>AirPods 3 / 4</span>
+            <span>Max</span>
+          </div>
+          <div class="alert-stage" aria-hidden="true">
+            <div class="ios-alert">
+              <div class="ios-alert-body">“博杯”想访问您的<br>运动与健身活动</div>
+              <div class="ios-alert-actions">
+                <div>不允许</div>
+                <div><span class="focus-pill">允许</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
 
-    <h2>没有 AirPods 可以玩吗？</h2>
-    <p>可以。在首页点击「改用手机陀螺仪」（或进入右上角「设置 → 传感器 → iPhone 本机陀螺仪」），即可用手机自带陀螺仪体验完整 3D 实时同步与掷筊流程。</p>
+        <article class="card">
+          <div>
+            <div class="step-kicker">02 / 关键设置</div>
+            <div class="step-title">关闭「自动人耳检测」</div>
+            <div class="step-sub">避免耳机离耳几秒后暂停同步数据，玩完可随时重新打开。</div>
+          </div>
+          <div class="ios-stack">
+            <div class="ios-mock">
+              <div class="ios-nav">
+                <span class="nav-back">‹ 设置</span>
+                <span class="nav-title">蓝牙</span>
+                <span class="nav-hint">点右侧 ⓘ</span>
+              </div>
+              <div class="ios-group">
+                <div class="ios-row dim">
+                  <span>蓝牙</span>
+                  <div class="sw on"><span></span></div>
+                </div>
+              </div>
+              <div class="ios-sec">我的设备</div>
+              <div class="ios-group">
+                <div class="ios-row">
+                  <strong>AirPods Pro</strong>
+                  <div class="ios-right">
+                    <span>已连接</span>
+                    <span class="ring"><i>1</i><span class="info-dot">i</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="arrow" aria-hidden="true">↓</div>
+            <div class="ios-mock">
+              <div class="ios-nav">
+                <span class="nav-back">‹ 蓝牙</span>
+                <span class="nav-title">AirPods Pro</span>
+                <span class="nav-hint">拨到关闭</span>
+              </div>
+              <div class="ios-group">
+                <div class="ios-row dim">
+                  <span>按住 AirPods</span>
+                  <span>噪声控制 ›</span>
+                </div>
+                <div class="ios-row">
+                  <strong>自动人耳检测</strong>
+                  <span class="ring"><i>2</i><div class="sw"><span></span></div></span>
+                </div>
+                <div class="ios-row dim">
+                  <span>麦克风</span>
+                  <span>自动 ›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
 
-    <h2>联系支持 / Contact Support</h2>
-    <p>遇到任何使用问题、Bug 反馈或建议，欢迎发邮件至：<a href="mailto:yetoneful@gmail.com">yetoneful@gmail.com</a>。</p>
+        <article class="card">
+          <div>
+            <div class="step-kicker">03 / 对齐正反面</div>
+            <div class="step-title">耳塞朝上平放校准</div>
+            <div class="step-sub">照左图放平主耳，点右上角「校准」对齐，再翻面确认切换。</div>
+          </div>
+          <div class="face-pair">
+            <div class="face-col primary">
+              <div class="photo ratio-3-2">
+                <img src="../images/guide-cup-flat-up.jpg" alt="红木筊杯木色平面朝上">
+              </div>
+              <div class="face-eq">对应</div>
+              <div class="photo ratio-3-2">
+                <img src="../images/guide-airpod-flat-up.jpg" alt="AirPods 耳塞朝上平躺">
+              </div>
+              <div class="face-cap">
+                <strong>平面朝上</strong>
+                <span>耳塞朝上平躺</span>
+              </div>
+            </div>
+            <div class="face-col">
+              <div class="photo ratio-3-2">
+                <img src="../images/guide-cup-convex-up.jpg" alt="红木筊杯朱红拱背朝上">
+              </div>
+              <div class="face-eq">对应</div>
+              <div class="photo ratio-3-2">
+                <img src="../images/guide-airpod-convex-up.jpg" alt="AirPods 耳塞朝下自然侧躺">
+              </div>
+              <div class="face-cap">
+                <strong>凸面朝上</strong>
+                <span>耳塞朝下侧躺</span>
+              </div>
+            </div>
+          </div>
+        </article>
 
-    <footer>© 2026 Xipeng Guan</footer>
+        <article class="card">
+          <div>
+            <div class="step-kicker">04 / 起卦与读卦</div>
+            <div class="step-title">朝软处轻抛两回</div>
+            <div class="step-sub">在枕头或被子上方约一掌高轻抛；太轻可点「手动定杯」。</div>
+          </div>
+          <div class="photo ratio-16-10">
+            <img src="../images/guide-toss-pillow.jpg" alt="在枕头上方约一掌高轻抛单只 AirPods">
+            <span class="badge bl">请勿摔向硬地</span>
+            <span class="badge br">连抛 × 2</span>
+          </div>
+          <div class="outcomes">
+            <div class="outcome">
+              <div class="outcome-top">
+                <strong>聖筊</strong>
+                <span class="cups" aria-hidden="true">
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-flat"/></svg>
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-convex"/></svg>
+                </span>
+              </div>
+              <small>一平一凸 · 可以去做</small>
+            </div>
+            <div class="outcome">
+              <div class="outcome-top">
+                <strong>笑筊</strong>
+                <span class="cups" aria-hidden="true">
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-flat"/></svg>
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-flat"/></svg>
+                </span>
+              </div>
+              <small>两平朝上 · 再想再掷</small>
+            </div>
+            <div class="outcome">
+              <div class="outcome-top">
+                <strong>陰筊</strong>
+                <span class="cups" aria-hidden="true">
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-convex"/></svg>
+                  <svg width="24" height="13" viewBox="0 0 30 16"><use href="#cup-convex"/></svg>
+                </span>
+              </div>
+              <small>两凸朝上 · 先缓一缓</small>
+            </div>
+            <div class="outcome">
+              <div class="outcome-top">
+                <strong>立筊</strong>
+                <span class="cups" aria-hidden="true">
+                  <svg width="22" height="13" viewBox="0 0 30 16"><use href="#cup-stand"/></svg>
+                </span>
+              </div>
+              <small>杯身侧立 · 留意细节</small>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>双耳同抛（一抛定卦）</h2>
+        <span class="section-note">设置 → 双耳声学感知实验室</span>
+      </div>
+      <div class="dual-grid">
+        <div class="photo ratio-16-9">
+          <img src="../images/guide-dual-flat-up.jpg" alt="双耳耳塞朝上放在手机底部前方约 30 厘米处">
+          <span class="badge tl">① 平面朝上</span>
+          <span class="badge tr">耳塞朝上</span>
+        </div>
+        <div class="photo ratio-16-9">
+          <img src="../images/guide-dual-convex-up.jpg" alt="双耳耳塞斜朝下侧躺在手机底部前方约 30 厘米处">
+          <span class="badge tl">② 凸面朝上</span>
+          <span class="badge tr">耳塞朝下</span>
+        </div>
+      </div>
+      <div class="vol-bar">
+        <div class="vol-head">
+          <strong>建议媒体音量</strong>
+          <span>60% – 85%</span>
+        </div>
+        <div class="vol-track">
+          <div class="vol-pre"></div>
+          <div class="vol-zone"></div>
+        </div>
+        <div class="vol-ticks">
+          <span style="left:0">0%</span>
+          <span style="left:60%;transform:translateX(-50%)">60%</span>
+          <span style="left:85%;transform:translateX(-50%)">85%</span>
+          <span style="right:0">100%</span>
+        </div>
+      </div>
+      <p class="tiny-note">两只耳机离耳放在准备抛掷的软垫上，距手机底部约 30 cm 各采样一次后即可开启。探测音仅在本机实时计算，绝不录音或上传。</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>手机晃动模式</h2>
+        <span class="section-note">免耳机 · 免校准</span>
+      </div>
+      <div class="shake-card">
+        <div class="photo ratio-16-10">
+          <img src="../images/guide-shake-phone.jpg" alt="单手轻晃 iPhone，两只 3D 筊杯同步翻滚落定">
+          <span class="badge bl">停手后各自落定</span>
+        </div>
+        <div class="shake-copy">
+          <div class="step-title">晃一下，两杯同落</div>
+          <p>手边没有 AirPods 或不想改动蓝牙设置时，在首页点「改用手机陀螺仪」即可直接开始，随时可在右上角「设置」切回耳机。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>问题与建议：<a class="mail" href="mailto:yetoneful@gmail.com">yetoneful@gmail.com</a></span>
+      <span>© 2026 Xipeng Guan</span>
+    </footer>
   </main>
 </body>
 </html>
