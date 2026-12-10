@@ -79,6 +79,12 @@ final class ThrowDetector {
     private var smoothedAttitudeRate: Float = 0
     private var smoothedAccelDelta: Float = 0
 
+    /// 静止待抛时 userAcceleration 的直流基线。
+    /// 杯子翻面落定后 Core Motion 的重力估计要几秒才追上真实方向，期间静止的耳机也会报告
+    /// 2·sin(滞后角/2)、可超过 1G 的 userAcceleration。待抛状态的线加速度触发要扣掉这个基线，
+    /// 否则偏置本身就会被当成下一次抛掷，第二杯原地「落定」成同一面。
+    private var restAccelBaseline: SIMD3<Float>?
+
     init(sensitivity: ThrowSensitivity = .pillowFriendly) {
         self.sensitivity = sensitivity
     }
@@ -174,11 +180,6 @@ final class ThrowDetector {
         smoothedAttitudeRate += (rawAttitudeRate - smoothedAttitudeRate) * alpha
         smoothedAccelDelta += (rawAccelDelta - smoothedAccelDelta) * alpha
 
-        let isLaunchTriggered =
-            linAcc >= sensitivity.launchAccelerationG ||
-            angSpd >= sensitivity.launchAngularSpeed ||
-            totalAcc <= sensitivity.freeFallTotalG
-
         // 支撑面静止判定：受重力支撑（非失重自由落体）+ 无旋转翻滚 + 无弹跳冲击
         let isSupported = totalAcc >= sensitivity.minSupportedTotalG
         let isStillForEnter =
@@ -186,6 +187,29 @@ final class ThrowDetector {
             smoothedAngularSpeed <= sensitivity.settleAngularSpeed &&
             smoothedAttitudeRate <= sensitivity.settleAngularSpeed &&
             smoothedAccelDelta <= sensitivity.settleAccelDeltaG
+
+        // 待抛时只在静止帧上学习基线（300ms 时间常数跟随重力估计收敛），一动就冻结
+        let isAwaitingThrow: Bool
+        switch phase {
+        case .readyForFirst, .readyForSecond: isAwaitingThrow = true
+        default: isAwaitingThrow = false
+        }
+        if isAwaitingThrow && isStillForEnter {
+            if let baseline = restAccelBaseline {
+                let beta = 1.0 - exp(-dt / 0.3)
+                restAccelBaseline = baseline + (sample.userAcceleration - baseline) * beta
+            } else {
+                restAccelBaseline = sample.userAcceleration
+            }
+        }
+        let launchLinAcc = isAwaitingThrow
+            ? simd_length(sample.userAcceleration - (restAccelBaseline ?? .zero))
+            : linAcc
+
+        let isLaunchTriggered =
+            launchLinAcc >= sensitivity.launchAccelerationG ||
+            angSpd >= sensitivity.launchAngularSpeed ||
+            totalAcc <= sensitivity.freeFallTotalG
 
         // 迟滞退出判定：落定倒计时期间仅在真正再次翻滚/明显弹跳时才退回翻滚中
         let hasRenewedMotion =
@@ -231,6 +255,7 @@ final class ThrowDetector {
                         landedAt: now
                     )
                     clearAirborneTracking()
+                    restAccelBaseline = sample.userAcceleration
                     phase = .readyForSecond(first: result)
                     events.append(.cupLanded(cupIndex: 1, result: result))
                 } else {
@@ -297,6 +322,7 @@ final class ThrowDetector {
     }
 
     private func clearFilterHistory() {
+        restAccelBaseline = nil
         prevTimestamp = nil
         prevUserAccel = nil
         prevAttitude = nil
