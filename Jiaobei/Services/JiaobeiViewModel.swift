@@ -11,6 +11,8 @@ final class JiaobeiViewModel {
     private(set) var motionPermission: MotionPermission = AirPodsMotionService.permission
     private(set) var phase: RitualPhase = .readyForFirst
     private(set) var liveQuaternion: simd_quatf = simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
+    /// 手机模式下与第一杯一同晃出的第二只虚拟杯（画面姿态）；AirPods 模式为 nil
+    private(set) var companionQuaternion: simd_quatf?
     private(set) var liveFlatNormalY: Float = 1.0
     private(set) var liveEulerDegrees: (pitch: Float, roll: Float, yaw: Float) = (0, 0, 0)
     private(set) var liveAccelG: Float = 0
@@ -26,6 +28,8 @@ final class JiaobeiViewModel {
             detector.reset()
             phase = detector.phase
             shakeToss.reset()
+            companionQuaternion = nil
+            if sensorSource == .iphoneIMU { syncShakeDisplay() }
             yawZeroOffset = 0
             hasInitialYaw = false
             motionService.start(source: sensorSource)
@@ -92,10 +96,11 @@ final class JiaobeiViewModel {
     private var latestSample: MotionSample?
     private var hasStarted = false
     private var acousticProbeTask: Task<Void, Never>?
-    /// 手机模式的虚拟筊杯：手机握在手里不会自己翻面，所以由晃动驱动一只虚拟杯翻转落定
+    /// 手机模式的两只虚拟筊杯：手机握在手里不会自己翻面，所以由晃动驱动虚拟杯翻转落定，
+    /// 一次晃动同时掷出两杯
     private var shakeToss = ShakeTossModel()
 
-    /// 手机模式不读手机自身朝向，无需校准正反面
+    /// 手机模式不读手机自身朝向，无需校准正反面；一次晃动同时落两杯
     var usesShakeToss: Bool {
         sensorSource == .iphoneIMU
     }
@@ -146,15 +151,21 @@ final class JiaobeiViewModel {
 
     var currentPredictedFace: CupFace {
         if usesShakeToss && shakeToss.stage != .spinning {
-            return shakeToss.resolvedFace
+            return shakeToss.resolvedFace(cup: 0)
         }
         return OrientationMath.classifyFace(flatNormalY: liveFlatNormalY)
+    }
+
+    /// 手机模式双杯同掷：两杯已确定的落面（晃动中为 nil）
+    var predictedShakeFaces: (first: CupFace, second: CupFace)? {
+        guard usesShakeToss, shakeToss.stage != .spinning else { return nil }
+        return (shakeToss.resolvedFace(cup: 0), shakeToss.resolvedFace(cup: 1))
     }
 
     /// 定杯时采用的姿态：手机模式取虚拟杯已确定的落定面，AirPods 模式取实时姿态
     private var lockingPose: (quaternion: simd_quatf, flatNormalY: Float) {
         if usesShakeToss {
-            return (shakeToss.resolvedQuaternion, shakeToss.resolvedFlatNormalY)
+            return (shakeToss.resolvedQuaternion(cup: 0), shakeToss.resolvedFlatNormalY(cup: 0))
         }
         return (liveQuaternion, liveFlatNormalY)
     }
@@ -217,7 +228,7 @@ final class JiaobeiViewModel {
                         flatNormalY: pose.flatNormalY
                     )
                     self.phase = self.detector.phase
-                    self.handleDetectorEvents(events)
+                    self.handleDetectorEvents(self.landCompanionCupIfNeeded(after: events))
                 }
             }
         }
@@ -270,6 +281,7 @@ final class JiaobeiViewModel {
         detector.reset()
         phase = detector.phase
         shakeToss.reset()
+        if usesShakeToss { syncShakeDisplay() }
         airborneLiftFactor = 0
     }
 
@@ -332,7 +344,7 @@ final class JiaobeiViewModel {
         )
         phase = detector.phase
         airborneLiftFactor = 0
-        handleDetectorEvents(events)
+        handleDetectorEvents(landCompanionCupIfNeeded(after: events))
     }
 
     // MARK: - 双耳声学感知实验室 & 实验模式 API
@@ -520,7 +532,7 @@ final class JiaobeiViewModel {
     }
 
     /// 模拟器复现「水平仪（只需晃动手机）」模式：把合成的晃手机轨迹以 60Hz 实时喂入与真机相同的
-    /// handleSample → ThrowDetector 管线，连起 `divinations` 卦，并把每杯结果打印到 stdout。
+    /// handleSample → ThrowDetector 管线，每卦晃一次同时落两杯，连起 `divinations` 卦，并把结果打印到 stdout。
     func runSimulatorShakeReplay(divinations: Int, seed: UInt64 = 20261206) async {
         sensorSource = .iphoneIMU
         motionService.stop()
@@ -534,26 +546,22 @@ final class JiaobeiViewModel {
 
         for round in 0..<divinations {
             if round > 0 { resetRitual() }
-            for _ in 0..<2 {
-                let gesture = SyntheticShakeTrace.randomGesture(using: &rng)
-                let samples = SyntheticShakeTrace.samples(gesture: gesture, startTime: clock, using: &rng)
-                let cupsBefore = phase.secondResult != nil ? 2 : (phase.firstResult != nil ? 1 : 0)
-                for sample in samples {
-                    handleSample(sample)
-                    try? await Task.sleep(for: .milliseconds(16))
-                }
-                clock = (samples.last?.timestamp ?? clock) + 1.0 / 60.0
-                let cupsAfter = phase.secondResult != nil ? 2 : (phase.firstResult != nil ? 1 : 0)
-                let landed = cupsAfter == 2 ? phase.secondResult : phase.firstResult
-                if cupsAfter > cupsBefore, let landed {
-                    faces.append(landed.face)
-                    print("[ShakeReplay] round \(round + 1) cup \(cupsAfter): \(landed.face.title) holdPitch=\(String(format: "%.2f", gesture.holdPitch)) flatNormalY=\(String(format: "%+.2f", landed.flatNormalY))")
-                    fflush(stdout)
-                } else {
-                    print("[ShakeReplay] round \(round + 1): gesture did not land a cup (phase=\(phase))")
-                    fflush(stdout)
-                }
+            // 双杯同掷：一次晃动就该定下两杯
+            let gesture = SyntheticShakeTrace.randomGesture(using: &rng)
+            let samples = SyntheticShakeTrace.samples(gesture: gesture, startTime: clock, using: &rng)
+            for sample in samples {
+                handleSample(sample)
+                try? await Task.sleep(for: .milliseconds(16))
             }
+            clock = (samples.last?.timestamp ?? clock) + 1.0 / 60.0
+            if let first = phase.firstResult, let second = phase.secondResult {
+                faces.append(first.face)
+                faces.append(second.face)
+                print("[ShakeReplay] round \(round + 1): \(first.face.title) + \(second.face.title) holdPitch=\(String(format: "%.2f", gesture.holdPitch))")
+            } else {
+                print("[ShakeReplay] round \(round + 1): gesture did not land both cups (phase=\(phase))")
+            }
+            fflush(stdout)
             if let outcome = phase.outcome { outcomes.append(outcome) }
             try? await Task.sleep(for: .milliseconds(700))
         }
@@ -613,11 +621,14 @@ final class JiaobeiViewModel {
         let sceneQuat: simd_quatf
         let flatY: Float
         if usesShakeToss {
-            shakeToss.step(sample: sample)
-            sceneQuat = shakeToss.resolvedQuaternion
-            flatY = shakeToss.resolvedFlatNormalY
-            liveQuaternion = shakeToss.displayQuaternion
-            liveFlatNormalY = OrientationMath.flatNormalWorldY(sceneQuaternion: liveQuaternion)
+            let touchedDown = shakeToss.step(sample: sample)
+            // 两杯倒下贴地时各响一声木头轻磕，前后错开，像真的两只筊杯先后落地
+            for cup in touchedDown where phase.cupIndexBeingThrown == 1 {
+                soundEngine.playWoodClack(intensity: cup == 0 ? 0.62 : 0.5)
+            }
+            sceneQuat = shakeToss.resolvedQuaternion(cup: 0)
+            flatY = shakeToss.resolvedFlatNormalY(cup: 0)
+            syncShakeDisplay()
         } else {
             sceneQuat = OrientationMath.sceneKitQuaternion(
                 attitude: sample.attitudeQuaternion,
@@ -652,10 +663,35 @@ final class JiaobeiViewModel {
         }
         airborneLiftFactor = airborneLiftFactor * 0.78 + targetLift * 0.22
 
-        handleDetectorEvents(events)
+        handleDetectorEvents(landCompanionCupIfNeeded(after: events))
+    }
+
+    /// 把虚拟杯的画面姿态同步到舞台
+    private func syncShakeDisplay() {
+        liveQuaternion = shakeToss.displayQuaternion(cup: 0)
+        liveFlatNormalY = OrientationMath.flatNormalWorldY(sceneQuaternion: liveQuaternion)
+        companionQuaternion = shakeToss.displayQuaternion(cup: 1)
+    }
+
+    /// 手机模式双杯同掷：第一杯一落定，第二只同时晃出的杯也随之定下，直接出卦。
+    /// 状态机仍按「第一杯 → 第二杯」两步走，这里在同一帧内替第二杯补上定杯。
+    private func landCompanionCupIfNeeded(after events: [ThrowDetectorEvent]) -> [ThrowDetectorEvent] {
+        guard usesShakeToss,
+              events.contains(where: { if case .cupLanded(1, _) = $0 { return true } else { return false } }),
+              case .readyForSecond = detector.phase else {
+            return events
+        }
+        let companionEvents = detector.lockCurrentOrientation(
+            sceneQuaternion: shakeToss.resolvedQuaternion(cup: 1),
+            flatNormalY: shakeToss.resolvedFlatNormalY(cup: 1)
+        )
+        phase = detector.phase
+        return events + companionEvents
     }
 
     private func handleDetectorEvents(_ events: [ThrowDetectorEvent]) {
+        // 两杯在同一帧定下时，第一杯的落定音效会和卦象配乐叠在一起，只留后者
+        let completesNow = events.contains { if case .divinationCompleted = $0 { return true } else { return false } }
         for event in events {
             switch event {
             case .launched:
@@ -670,7 +706,7 @@ final class JiaobeiViewModel {
                     if canUseDualAcousticThrow {
                         // 双耳同抛时不播第一杯木头音效，避免余音干扰 350ms 后的声学探测
                         scheduleDualAcousticSecondCupProbe(firstResult: result, initialDelayMs: 350)
-                    } else {
+                    } else if !completesNow {
                         soundEngine.playLanded(isFinal: false)
                     }
                 }

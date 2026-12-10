@@ -158,7 +158,8 @@ struct ContentView: View {
                 isStreaming: viewModel.streamState.isStreaming,
                 isDualAcousticMode: viewModel.canUseDualAcousticThrow,
                 isAcousticProbing: viewModel.isAcousticProbing,
-                liveAngularSpeed: viewModel.liveAngularSpeed
+                liveAngularSpeed: viewModel.liveAngularSpeed,
+                companionQuaternion: viewModel.usesShakeToss ? viewModel.companionQuaternion : nil
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -205,7 +206,7 @@ struct ContentView: View {
                 .font(.footnote.weight(.medium))
             }
         } else if case .firstSettling(let progress) = viewModel.phase {
-            settlingView(label: "第一杯落定中", progress: progress)
+            settlingView(label: viewModel.usesShakeToss ? "落定中" : "第一杯落定中", progress: progress)
         } else if case .secondSettling(_, let progress) = viewModel.phase {
             settlingView(label: "第二杯落定中", progress: progress)
         } else if viewModel.phase.isAirborne {
@@ -214,7 +215,7 @@ struct ContentView: View {
                 .foregroundStyle(.primary)
         } else if viewModel.phase.outcome == nil {
             if viewModel.usesShakeToss {
-                Text("晃动手机，停手即落杯")
+                Text("晃动手机，停手两杯同落")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -234,12 +235,25 @@ struct ContentView: View {
 
     private func settlingView(label: String, progress: Double) -> some View {
         HStack(spacing: 10) {
-            Text("\(label) · \(viewModel.currentPredictedFace.title)")
+            Text("\(label) · \(settlingFaceText)")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             ProgressView(value: progress)
                 .frame(width: 64)
         }
+    }
+
+    private var settlingFaceText: String {
+        if let faces = viewModel.predictedShakeFaces {
+            return "\(faces.first.shortLabel) \(faces.second.shortLabel)"
+        }
+        return viewModel.currentPredictedFace.title
+    }
+
+    /// 手机模式两杯同掷，两栏同时处于「正在掷」；其余模式一杯一杯来
+    private func isCupActive(_ index: Int) -> Bool {
+        guard let throwing = viewModel.phase.cupIndexBeingThrown else { return false }
+        return viewModel.usesShakeToss || throwing == index
     }
 
     private var activeSourceLabel: String {
@@ -347,7 +361,7 @@ struct ContentView: View {
                         wideCupColumn(
                             title: "第一杯",
                             result: viewModel.phase.firstResult,
-                            isActive: viewModel.phase.cupIndexBeingThrown == 1,
+                            isActive: isCupActive(1),
                             isTightRight: isTightRight
                         )
 
@@ -359,7 +373,7 @@ struct ContentView: View {
                         wideCupColumn(
                             title: "第二杯",
                             result: viewModel.phase.secondResult,
-                            isActive: viewModel.phase.cupIndexBeingThrown == 2,
+                            isActive: isCupActive(2),
                             isTightRight: isTightRight
                         )
                     }
@@ -506,7 +520,7 @@ struct ContentView: View {
                     compactCupColumn(
                         title: "第一杯",
                         result: viewModel.phase.firstResult,
-                        isActive: viewModel.phase.cupIndexBeingThrown == 1
+                        isActive: isCupActive(1)
                     )
                     Rectangle()
                         .fill(Color(.separator))
@@ -514,7 +528,7 @@ struct ContentView: View {
                     compactCupColumn(
                         title: "第二杯",
                         result: viewModel.phase.secondResult,
-                        isActive: viewModel.phase.cupIndexBeingThrown == 2
+                        isActive: isCupActive(2)
                     )
                 }
 
@@ -673,6 +687,9 @@ struct ContentView: View {
     }
 
     private var manualLockButtonTitle: String {
+        if viewModel.usesShakeToss {
+            return "手动定卦"
+        }
         if viewModel.canUseDualAcousticThrow && viewModel.phase.cupIndexBeingThrown == 1 {
             return "手动双耳定卦"
         }

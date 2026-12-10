@@ -13,7 +13,7 @@ struct CalibrationSheet: View {
                         .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
                 } footer: {
                     if viewModel.usesShakeToss {
-                        Text("手机模式由晃动带动画面中的筊杯翻转，停手后杯子自己倒向一面，与手机停下时的朝向无关，无需校准。")
+                        Text("手机模式晃一次同时掷出两只筊杯，停手后两杯各自倒向一面，与手机停下时的朝向无关，无需校准。")
                     }
                 }
 

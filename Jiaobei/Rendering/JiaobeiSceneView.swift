@@ -77,6 +77,8 @@ struct JiaobeiSceneView: UIViewRepresentable {
     var isDualAcousticMode: Bool = false
     var isAcousticProbing: Bool = false
     var liveAngularSpeed: Float = 0
+    /// 手机模式双杯同掷：第二只虚拟杯的姿态；为 nil 时按单杯连抛展示
+    var companionQuaternion: simd_quatf? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -105,7 +107,8 @@ struct JiaobeiSceneView: UIViewRepresentable {
             isStreaming: isStreaming,
             isDualAcousticMode: isDualAcousticMode,
             isAcousticProbing: isAcousticProbing,
-            liveAngularSpeed: liveAngularSpeed
+            liveAngularSpeed: liveAngularSpeed,
+            companionQuaternion: companionQuaternion
         )
     }
 
@@ -122,6 +125,7 @@ struct JiaobeiSceneView: UIViewRepresentable {
         private var targetIsDualAcousticMode = false
         private var targetIsAcousticProbing = false
         private var targetLiveAngularSpeed: Float = 0
+        private var targetCompanionQuat: simd_quatf?
 
         private var smoothedCup1Quat = simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
         private var smoothedCup2Quat = simd_quatf(ix: 0, iy: 0, iz: 0, r: 1)
@@ -204,7 +208,8 @@ struct JiaobeiSceneView: UIViewRepresentable {
             isStreaming: Bool,
             isDualAcousticMode: Bool,
             isAcousticProbing: Bool,
-            liveAngularSpeed: Float
+            liveAngularSpeed: Float,
+            companionQuaternion: simd_quatf?
         ) {
             lock.lock()
             targetLiveQuat = liveQuaternion
@@ -214,6 +219,7 @@ struct JiaobeiSceneView: UIViewRepresentable {
             targetIsDualAcousticMode = isDualAcousticMode
             targetIsAcousticProbing = isAcousticProbing
             targetLiveAngularSpeed = liveAngularSpeed
+            targetCompanionQuat = companionQuaternion
             lock.unlock()
         }
 
@@ -234,6 +240,7 @@ struct JiaobeiSceneView: UIViewRepresentable {
             let dualMode = targetIsDualAcousticMode
             let acousticProbing = targetIsAcousticProbing
             let angularSpeed = targetLiveAngularSpeed
+            let companionQ = targetCompanionQuat
             lock.unlock()
 
             let viewport = renderer.currentViewport
@@ -250,7 +257,7 @@ struct JiaobeiSceneView: UIViewRepresentable {
 
             // 双耳同抛模式下全程同时展示两只红木月牙；单耳经典模式维持第一杯落定后再展现第二杯
             let showTwoCups: Bool
-            if dualMode {
+            if dualMode || companionQ != nil {
                 showTwoCups = true
             } else {
                 switch phase {
@@ -269,7 +276,29 @@ struct JiaobeiSceneView: UIViewRepresentable {
             let cup1ExtraY: Float
             let cup2ExtraY: Float
 
-            if dualMode {
+            if let companionQ {
+                // 手机双杯同掷：两只虚拟杯一起翻转、一起落下
+                companionAirborneInitialized = false
+                switch phase {
+                case .readyForFirst, .firstInAir, .firstSettling:
+                    cup1GoalQuat = liveQ
+                    cup2GoalQuat = companionQ
+                    cup1ExtraY = activeHoverExtra
+                    cup2ExtraY = activeHoverExtra * 1.06
+
+                case .readyForSecond(let first), .secondInAir(let first), .secondSettling(let first, _):
+                    cup1GoalQuat = first.finalQuaternion
+                    cup2GoalQuat = companionQ
+                    cup1ExtraY = 0
+                    cup2ExtraY = 0
+
+                case .completed(let first, let second, _):
+                    cup1GoalQuat = first.finalQuaternion
+                    cup2GoalQuat = second.finalQuaternion
+                    cup1ExtraY = 0
+                    cup2ExtraY = 0
+                }
+            } else if dualMode {
                 let pairedOffset = simd_normalize(
                     simd_quatf(angle: 0.34, axis: SIMD3<Float>(0, 1, 0)) *
                     simd_quatf(angle: -0.14, axis: SIMD3<Float>(0, 0, 1))
